@@ -9,6 +9,20 @@
 - Decisiones sobre capas y contrato HTTP: Un único controlador `@RestController` (`BookController`) traduce directamente cada verbo HTTP a una cadena de eco; no hay capa de servicio ni DTO todavía (corresponde a entregas posteriores).
 - Contribuciones, revisión y siguiente paso: Gonzalo Pérez ha verificado el esqueleto y la suite verde. Siguiente paso: activar la entrega 2 (JSON) con `java classroom/ActivarEntrega.java 2`.
 
+## Entrega 2 — JSON y DTOs
+
+- Comportamiento que añadimos o contrato que evolucionamos: El recurso /books pasa de texto plano a JSON (application/json) usando DTOs de entrada y salida (isbn, title, author, year, más id en respuesta).
+
+- Test y rojo observado: Al activar la entrega 2 (java classroom/ActivarEntrega.java 2), los tests de JSON fallan en rojo frente a las respuestas en text/plain de la entrega 1.
+
+- Cambio mínimo y resultado verde: Se añadieron los DTOs y se adaptó BookController para recibir @RequestBody y devolver JSON (200), dejando la suite en verde.
+
+- Refactorización: Sustitución de respuestas de eco por DTOs tipados para el JSON.
+
+- Decisiones sobre capas y contrato HTTP: Los DTOs separan el contrato HTTP del modelo interno; aún no hay capa de servicio.
+
+- Contribuciones, revisión y siguiente paso: Daniel Arjona ha implementado los DTOs y el soporte JSON en BookController y verificó los tests. Siguiente paso: activar la entrega 3 con java classroom/ActivarEntrega.java 3.
+
 ## Entrega 3 — ResponseEntity y semántica HTTP
 
 - Comportamiento que añadimos o contrato que evolucionamos: POST devuelve 201 Created con cabecera `Location: /books/{id}`; DELETE devuelve 204 No Content sin cuerpo. GET y PUT se mantienen en 200.
@@ -17,3 +31,17 @@
 - Refactorización: Se cambiaron los tipos de retorno de `create` y `delete` a `ResponseEntity`; el resto del controlador quedó igual.
 - Decisiones sobre capas y contrato HTTP: Se usó `URI.create("/books/" + id)` para generar una Location relativa y simple.
 - Contribuciones, revisión y siguiente paso: Gonzalo Pérez ajustó el controlador y verificó la suite verde.
+
+## Entrega 4 — Servicio y arquitectura en capas
+
+- Comportamiento que añadimos o contrato que evolucionamos: Se incorporan BookService (@Service, mapa en memoria y AtomicLong) y los records BookRequestDTO y BookResponseDTO en com.example.catalog.dto.
+
+- Test y rojo observado: Tras activar la entrega 4, ./mvnw -Dtest=BookCheckpoint04Test test falló en compilación porque javac no veía com.example.catalog.dto.
+
+- Cambio mínimo y resultado verde: Se guardaron los archivos y se renombraron a BookRequestDTO.java y BookResponseDTO.java tras lo cual BookCheckpoint04Test compila y pasa en verde.
+
+- Refactorización: Organización en paquetes dto, service y web, moviendo el estado en memoria a BookService y dejando BookController delegando al servicio inyectado.
+
+- Decisiones sobre capas y contrato HTTP: Separación clara entre controlador HTTP, DTOs y lógica/almacenamiento en memoria en BookService.
+
+- Contribuciones, revisión y siguiente paso: Daniel Arjona realizó la refactorización en capas y comprobó que BookCheckpoint04Test pasa en verde. Siguiente paso: ejecutar ./mvnw test, limpiar clases antiguas en web/ si quedan y hacer el commit de la Entrega 4.
