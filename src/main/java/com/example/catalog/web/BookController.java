@@ -1,11 +1,14 @@
 package com.example.catalog.web;
 
+import java.net.URI;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -35,11 +38,15 @@ public class BookController {
     }
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public BookResponse create(@RequestBody BookRequest request) {
+    public ResponseEntity<BookResponse> create(@RequestBody BookRequest request) {
         Long id = idGenerator.incrementAndGet();
         Book book = request.toBook(id);
         books.put(id, book);
-        return BookResponse.from(book);
+        BookResponse response = BookResponse.from(book);
+
+        URI location = URI.create("/books/" + id);
+
+        return ResponseEntity.created(location).body(response);
     }
 
     @PutMapping(value = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -50,7 +57,8 @@ public class BookController {
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable("id") Long id) {
+    public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
         books.remove(id);
+        return ResponseEntity.noContent().build();
     }
 }
