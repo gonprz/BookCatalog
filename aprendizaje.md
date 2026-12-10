@@ -54,3 +54,15 @@
 - Refactorización: El estado en memoria se mantiene en `BookService`; el controlador solo traduce excepciones a códigos HTTP sin añadir reglas de negocio.
 - Decisiones sobre capas y contrato HTTP: Las excepciones viven en la capa de servicio (no conocen HTTP); el controller decide el código HTTP (404 / 400). Todavía no hay `@RestControllerAdvice` global (corresponde a la entrega 6).
 - Contribuciones, revisión y siguiente paso: Integrante por asignar. Siguiente paso: activar la entrega 6 (`@RestControllerAdvice` global con error JSON uniforme).
+
+## Entrega 6 - Advice global
+
+- Comportamiento que añadimos o contrato que evolucionamos: Se centraliza el mapeo de excepciones en un `@RestControllerAdvice` (`GlobalExceptionHandler`) y todos los errores devuelven un JSON uniforme con tres campos: `error`, `message` y `timestamp` (`ErrorResponse`). Códigos del contrato: `NOT_FOUND` (404), `BAD_REQUEST` (400, para `InvalidBookException` y JSON malformado), `VALIDATION_ERROR` (400, validación del DTO) e `INTERNAL_ERROR` (500, con mensaje fijo `Unexpected error`).
+
+- Test y rojo observado: Al activar la entrega 6, `BookCheckpoint06Test` no compilaba porque `GlobalExceptionHandler` no existía en `com.example.catalog.web`. Con la clase vacía, fallaron 5 de los 6 tests: los de 404, 400 y JSON malformado no encontraban `$.error` (respuesta sin cuerpo), el 500 se propagaba como `ServletException` y la validación daba un `NullPointerException` porque la petición llegaba al servicio mockeado.
+
+- Cambio mínimo y resultado verde: Se añadieron los handlers de uno en uno, ejecutando cada test por separado: `BookNotFoundException`, `InvalidBookException`, `HttpMessageNotReadableException`, `Exception` (genérico) y `MethodArgumentNotValidException`. Para la validación se añadió `@Valid` en `BookController.create` y `@NotBlank` en `title` de `BookRequestDTO`. [Resultado de `./mvnw test` completo: completar con el resumen final.]
+
+- Refactorización: Se eliminaron del `BookController` los dos `@ExceptionHandler` locales de la entrega 5. Mientras existieron, tenían prioridad sobre el advice y el test de `InvalidBookException` fallaba aunque el handler global estaba bien escrito. Ahora el controlador solo traduce el caso feliz.
+
+- Decisiones sobre capas y contrato HTTP: El servicio sigue lanzando excepciones propias sin conocer HTTP; el advice decide código y forma del error. El handler genérico y el de JSON malformado usan mensajes fijos y no `ex.getMessage()`, para no exponer detalles internos (el test lanza `"Internal database detail"`). Al añadir el handler genérico, `MethodArgumentNotValidException` pasó a dar 500 hasta que se creó su handler específico, porque Spring elige el handler más específico disponible. La validación corta la petición antes del servicio (`verifyNoInteractions(service)`).

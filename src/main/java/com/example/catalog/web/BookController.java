@@ -7,10 +7,11 @@ import com.example.catalog.service.BookService;
 import com.example.catalog.service.InvalidBookException;
 import java.net.URI;
 import java.util.List;
+
+import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -30,7 +31,7 @@ public class BookController {
     }
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<BookResponseDTO> create(@RequestBody BookRequestDTO request) {
+    public ResponseEntity<BookResponseDTO> create(@Valid @RequestBody BookRequestDTO request) {
         BookResponseDTO created = service.create(request);
         return ResponseEntity
                 .created(URI.create("/books/" + created.id()))
@@ -58,13 +59,4 @@ public class BookController {
         return ResponseEntity.noContent().build();
     }
 
-    @ExceptionHandler(BookNotFoundException.class)
-    public ResponseEntity<Void> handleNotFound(BookNotFoundException ex) {
-        return ResponseEntity.notFound().build();
-    }
-
-    @ExceptionHandler(InvalidBookException.class)
-    public ResponseEntity<Void> handleInvalid(InvalidBookException ex) {
-        return ResponseEntity.badRequest().build();
-    }
 }

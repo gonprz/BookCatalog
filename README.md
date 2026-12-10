@@ -103,3 +103,43 @@ alternativas por cada etapa ni se piden capturas como evidencia principal.
 La **sesión 5 de Battleship** enseña el advice que se aplica a la **entrega 6 de
 Book Catalog**. No confundir los dos números. Al acabar, cada integrante debe
 poder ejecutar y defender su slice, sus pruebas y su contribución en Git.
+
+## Errores de la API
+
+Todos los errores se devuelven como JSON con la misma forma, generada por `GlobalExceptionHandler`:
+
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `error` | string | Código de error estable, pensado para que lo lea un programa. |
+| `message` | string | Descripción legible del error. |
+| `timestamp` | string (ISO-8601) | Instante en que se produjo el error (UTC). |
+
+### Casos de error
+
+| Situación | Excepción | HTTP | `error` | `message` |
+|---|---|---|---|---|
+| El libro no existe | `BookNotFoundException` | 404 | `NOT_FOUND` | Mensaje de la excepción (p. ej. `Book not found`) |
+| El servicio rechaza el libro | `InvalidBookException` | 400 | `BAD_REQUEST` | Mensaje de la excepción (p. ej. `Book not accepted`) |
+| JSON malformado | `HttpMessageNotReadableException` | 400 | `BAD_REQUEST` | `Malformed JSON request` |
+| El DTO no pasa la validación (p. ej. `title` vacío) | `MethodArgumentNotValidException` | 400 | `VALIDATION_ERROR` | Campos inválidos (p. ej. `title: must not be blank`) |
+| Cualquier otro fallo inesperado | `Exception` | 500 | `INTERNAL_ERROR` | `Unexpected error` (fijo, sin detalles internos) |
+
+### Ejemplos
+
+`GET /books/42` (no existe) → `404`:
+
+```json
+{"error":"NOT_FOUND","message":"Book not found","timestamp":"2026-12-10T12:28:31Z"}
+```
+
+`POST /books` con `"title":" "` → `400`:
+
+```json
+{"error":"VALIDATION_ERROR","message":"title: must not be blank","timestamp":"2026-12-10T12:28:31Z"}
+```
+
+`POST /books` con cuerpo `{` → `400`:
+
+```json
+{"error":"BAD_REQUEST","message":"Malformed JSON request","timestamp":"2026-12-10T12:28:31Z"}
+```
