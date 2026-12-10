@@ -6,5 +6,6 @@
 | Daniel Arjona | https://github.com/darjdaw | Entrega 2: JSON: crea la entidad `Book` y DTOs, responde en JSON. | Si |
 | Gonzalo Pérez | https://github.com/gonprz | Entrega 3: ResponseEntity, POST 201 con Location y DELETE 204; suite verde | Si |
 | Daniel Arjona | https://github.com/darjdaw | Entrega 4: Servicio: extrae la lógica de negocio a una capa de servicios. | Si |
+| | | Entrega 5: Excepciones propias (`BookNotFoundException` → 404, `InvalidBookException` → 400) y mapeo local en el controlador | No |
 
 Registrar contribuciones propias y colaboración; no compartir cuentas.

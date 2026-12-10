@@ -45,3 +45,12 @@
 - Decisiones sobre capas y contrato HTTP: Separación clara entre controlador HTTP, DTOs y lógica/almacenamiento en memoria en BookService.
 
 - Contribuciones, revisión y siguiente paso: Daniel Arjona realizó la refactorización en capas y comprobó que BookCheckpoint04Test pasa en verde. Siguiente paso: ejecutar ./mvnw test, limpiar clases antiguas en web/ si quedan y hacer el commit de la Entrega 4.
+
+## Entrega 5 — Excepciones y mapeo local
+
+- Comportamiento que añadimos o contrato que evolucionamos: El servicio lanza `BookNotFoundException` cuando un libro no existe (get, update, delete) y `InvalidBookException` cuando la entrada no es válida (create). El controlador las traduce a respuestas HTTP 404 y 400 con `@ExceptionHandler` local.
+- Test y rojo observado: Al activar la entrega 5, la semilla `BookCheckpoint05Test` falla en rojo porque las excepciones no existen y el servicio no rechaza recursos inexistentes ni entradas inválidas.
+- Cambio mínimo y resultado verde: Se crean `BookNotFoundException` e `InvalidBookException` (derivadas de `RuntimeException`) en `com.example.catalog.service`, se lanzan desde `BookService` y se mapean en `BookController` con `@ExceptionHandler`. `./mvnw test` pasa.
+- Refactorización: El estado en memoria se mantiene en `BookService`; el controlador solo traduce excepciones a códigos HTTP sin añadir reglas de negocio.
+- Decisiones sobre capas y contrato HTTP: Las excepciones viven en la capa de servicio (no conocen HTTP); el controller decide el código HTTP (404 / 400). Todavía no hay `@RestControllerAdvice` global (corresponde a la entrega 6).
+- Contribuciones, revisión y siguiente paso: Integrante por asignar. Siguiente paso: activar la entrega 6 (`@RestControllerAdvice` global con error JSON uniforme).
